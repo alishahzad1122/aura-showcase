@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Sound Becomes Art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Helvetica+Neue:wght@100;200;300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0a0805;
+    --ivory: #f5f0e8;
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --warm-grey: #8a8076;
+    --deep: #1a1612;
+    --accent: #b87333;
+    --cream: #faf7f2;
+    --glass: rgba(245,240,232,0.04);
+    --font-display: 'DM Serif Display', serif;
+    --font-editorial: 'Cormorant Garamond', serif;
+    --font-clean: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: var(--font-clean);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,169,110,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+  }
+  .cursor-ring.hover {
+    width: 60px; height: 60px;
+    border-color: var(--gold);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 2px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 52px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: normal;
+    transition: background 0.6s ease;
+  }
+  nav.scrolled { background: rgba(10,8,5,0.92); backdrop-filter: blur(20px); }
+  .nav-logo {
+    font-family: var(--font-editorial);
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 44px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-clean);
+    font-size: 10px;
+    font-weight: 200;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ivory);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s ease, color 0.3s ease;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-cta {
+    font-family: var(--font-clean);
+    font-size: 10px;
+    font-weight: 200;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    padding: 12px 28px;
+    border: none;
+    cursor: none;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .nav-cta:hover { background: var(--gold-light); transform: scale(1.02); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 50%, rgba(201,169,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 100% at 80% 20%, rgba(184,115,51,0.04) 0%, transparent 60%),
+      var(--ink);
+  }
+
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.12'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+  }
+
+  /* PRODUCT SVG — drawn headphone */
+  .hero-product {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: heroReveal 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 0.8s;
+  }
+
+  @keyframes heroReveal {
+    0% { opacity: 0; transform: scale(0.88) translateY(40px); filter: blur(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  }
+
+  .headphone-svg {
+    width: min(520px, 72vw);
+    height: auto;
+    filter: drop-shadow(0 80px 120px rgba(201,169,110,0.18)) drop-shadow(0 20px 60px rgba(0,0,0,0.8));
+    animation: floatPulse 8s ease-in-out infinite;
+    animation-delay: 3s;
+  }
+  @keyframes floatPulse {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-18px) rotate(1deg); }
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, transparent 70%);
+    animation: glowPulse 6s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.15); opacity: 0.4; }
+  }
+
+  .hero-content {
+    position: absolute;
+    text-align: center;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-clean);
+    font-size: 9px;
+    font-weight: 200;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1s ease both;
+    animation-delay: 1.8s;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(96px, 18vw, 220px);
+    font-weight: 400;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    mix-blend-mode: overlay;
+    opacity: 0;
+    animation: fadeUp 1.2s ease both;
+    animation-delay: 2s;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    mix-blend-mode: normal;
+  }
+
+  .hero-sub {
+    font-family: var(--font-editorial);
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 300;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    color: var(--warm-grey);
+    margin-top: 24px;
+    opacity: 0;
+    animation: fadeUp 1s ease both;
+    animation-delay: 2.4s;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 1s ease both;
+    animation-delay: 3s;
+  }
+  .hero-scroll-hint span {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MANIFESTO STRIP */
+  .manifesto-strip {
+    overflow: hidden;
+    padding: 20px 0;
+    background: var(--gold);
+    position: relative;
+  }
+  .manifesto-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+  }
+  .manifesto-track span {
+    font-family: var(--font-editorial);
+    font-size: 13px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    padding: 0 40px;
+  }
+  .manifesto-track .dot {
+    color: var(--accent);
+    padding: 0;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* SECTIONS — shared */
+  section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-label {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  /* CHAPTER: SOUND */
+  .sound-section {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--deep);
+  }
+
+  .sound-visual {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .sound-rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.15);
+    animation: ringExpand 4s ease-out infinite;
+  }
+  .ring:nth-child(1) { width: 200px; height: 200px; animation-delay: 0s; }
+  .ring:nth-child(2) { width: 350px; height: 350px; animation-delay: 0.8s; }
+  .ring:nth-child(3) { width: 500px; height: 500px; animation-delay: 1.6s; }
+  .ring:nth-child(4) { width: 650px; height: 650px; animation-delay: 2.4s; }
+  .ring:nth-child(5) { width: 800px; height: 800px; animation-delay: 3.2s; }
+  @keyframes ringExpand {
+    0% { opacity: 0; transform: scale(0.3); }
+    20% { opacity: 0.8; }
+    100% { opacity: 0; transform: scale(1.1); }
+  }
+
+  .sound-center-dot {
+    position: absolute;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(201,169,110,0.8), 0 0 80px rgba(201,169,110,0.3);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(201,169,110,0.8); }
+    50% { transform: scale(1.4); box-shadow: 0 0 60px rgba(201,169,110,1), 0 0 120px rgba(201,169,110,0.4); }
+  }
+
+  .sound-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(60px, 8vw, 120px);
+  }
+
+  .sound-number {
+    font-family: var(--font-editorial);
+    font-size: clamp(80px, 12vw, 160px);
+    font-weight: 300;
+    color: rgba(201,169,110,0.12);
+    line-height: 1;
+    margin-bottom: -20px;
+    letter-spacing: -0.04em;
+  }
+
+  .sound-heading {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    margin-bottom: 28px;
+  }
+  .sound-heading em { font-style: italic; color: var(--gold); }
+
+  .sound-body {
+    font-family: var(--font-editorial);
+    font-size: clamp(16px, 1.8vw, 20px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--warm-grey);
+    max-width: 440px;
+    margin-bottom: 44px;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 44px;
+    padding-top: 44px;
+    border-top: 1px solid rgba(201,169,110,0.15);
+  }
+  .stat-item {}
+  .stat-value {
+    font-family: var(--font-editorial);
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: var(--font-clean);
+    font-size: 9px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+    margin-top: 6px;
+  }
+
+  /* FEATURE GRID */
+  .features-section {
+    padding: clamp(80px, 12vh, 160px) clamp(32px, 6vw, 100px);
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .features-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 80px;
+    align-items: end;
+  }
+  .features-title {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .features-title em { font-style: italic; color: var(--accent); }
+  .features-desc {
+    font-family: var(--font-editorial);
+    font-size: clamp(17px, 1.8vw, 22px);
+    font-weight: 300;
+    line-height: 1.7;
+    color: #5a5040;
+    padding-bottom: 8px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .feature-card {
+    background: var(--ink);
+    color: var(--ivory);
+    padding: clamp(36px, 5vw, 64px) clamp(28px, 4vw, 52px);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover { transform: scale(1.01); z-index: 2; }
+
+  .feature-card.light {
+    background: #f0ebe0;
+    color: var(--ink);
+  }
+  .feature-card.light .feature-desc { color: #6a6050; }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 28px;
+    opacity: 0.85;
+  }
+  .feature-num {
+    font-family: var(--font-editorial);
+    font-size: 64px;
+    font-weight: 300;
+    color: rgba(201,169,110,0.2);
+    position: absolute;
+    top: 20px; right: 28px;
+    line-height: 1;
+  }
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.5vw, 32px);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  .feature-desc {
+    font-family: var(--font-editorial);
+    font-size: clamp(14px, 1.4vw, 17px);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--warm-grey);
+  }
+
+  /* MATERIALS SECTION */
+  .materials-section {
+    min-height: 100vh;
+    background: var(--ink);
+    display: grid;
+    grid-template-columns: 45% 55%;
+  }
+
+  .materials-left {
+    padding: clamp(60px, 10vh, 120px) clamp(40px, 6vw, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid rgba(201,169,110,0.1);
+  }
+
+  .materials-eyebrow {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+  }
+
+  .materials-title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5.5vw, 80px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    margin-bottom: 36px;
+  }
+  .materials-title em { font-style: italic; color: var(--gold); }
+
+  .materials-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .material-item {
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: none;
+    transition: padding-left 0.3s ease;
+  }
+  .material-item:hover { padding-left: 12px; }
+  .material-name {
+    font-family: var(--font-editorial);
+    font-size: clamp(17px, 1.8vw, 22px);
+    font-weight: 300;
+    color: var(--ivory);
+  }
+  .material-origin {
+    font-family: var(--font-clean);
+    font-size: 9px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+
+  .materials-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .material-panels {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .mat-panel {
+    position: relative;
+    overflow: hidden;
+    transition: flex 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mat-panel-1 {
+    background: linear-gradient(135deg, #2a1f0e 0%, #1a1208 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mat-panel-2 {
+    background: linear-gradient(135deg, #1c1c1c 0%, #0d0d0d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mat-texture-1 {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(201,169,110,0.04) 0px,
+      rgba(201,169,110,0.04) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+  }
+  .mat-texture-2 {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.02) 0px,
+      rgba(255,255,255,0.02) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+  }
+
+  .mat-label {
+    font-family: var(--font-editorial);
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 300;
+    color: rgba(245,240,232,0.6);
+    letter-spacing: 0.05em;
+    font-style: italic;
+    z-index: 2;
+  }
+
+  .mat-badge {
+    position: absolute;
+    bottom: 28px; right: 28px;
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 8px 16px;
+    border: 1px solid rgba(201,169,110,0.3);
+  }
+
+  /* GALLERY */
+  .gallery-section {
+    padding: clamp(80px, 12vh, 140px) 0;
+    background: var(--deep);
+    overflow: hidden;
+  }
+
+  .gallery-header {
+    padding: 0 clamp(32px, 6vw, 100px);
+    margin-bottom: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .gallery-title {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 6vw, 80px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    line-height: 1;
+  }
+  .gallery-title em { color: var(--gold); font-style: italic; }
+  .gallery-count {
+    font-family: var(--font-editorial);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--warm-grey);
+    font-style: italic;
+  }
+
+  .gallery-track-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gallery-track {
+    display: flex;
+    gap: 20px;
+    padding: 0 clamp(32px, 6vw, 100px);
+    animation: gallerySlide 30s linear infinite;
+    width: max-content;
+  }
+  @keyframes gallerySlide {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-50%)); }
+  }
+  .gallery-track:hover { animation-play-state: paused; }
+
+  .gallery-card {
+    width: clamp(280px, 30vw, 420px);
+    height: clamp(320px, 40vw, 520px);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .gallery-card-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .gallery-card:hover .gallery-card-bg { transform: scale(1.06); }
+
+  .gc-1 { background: linear-gradient(160deg, #1a1208 0%, #2d1f0a 50%, #0a0805 100%); }
+  .gc-2 { background: linear-gradient(160deg, #0e0e10 0%, #1a1a1e 50%, #0a0805 100%); }
+  .gc-3 { background: linear-gradient(160deg, #1c1208 0%, #0a0805 100%); }
+  .gc-4 { background: linear-gradient(160deg, #080a0e 0%, #10151e 50%, #0a0805 100%); }
+  .gc-5 { background: linear-gradient(160deg, #1a1208 0%, #2d2010 100%); }
+  .gc-6 { background: linear-gradient(160deg, #0e0d0a 0%, #1a1810 100%); }
+
+  .gallery-card-svg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .gallery-card-label {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+  }
+  .gallery-card-label h4 {
+    font-family: var(--font-editorial);
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--ivory);
+    font-style: italic;
+    margin-bottom: 4px;
+  }
+  .gallery-card-label p {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+
+  /* SPECS / CTA */
+  .cta-section {
+    min-height: 100vh;
+    background: var(--ivory);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    color: var(--ink);
+  }
+
+  .cta-left {
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(60px, 10vh, 120px) clamp(44px, 7vw, 110px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-left-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 60%, rgba(201,169,110,0.08), transparent);
+    pointer-events: none;
+  }
+
+  .cta-price-label {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .cta-price {
+    font-family: var(--font-editorial);
+    font-size: clamp(60px, 9vw, 120px);
+    font-weight: 300;
+    color: var(--ivory);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .cta-price sup {
+    font-size: 0.35em;
+    vertical-align: super;
+    color: var(--gold);
+  }
+  .cta-price-note {
+    font-family: var(--font-editorial);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--warm-grey);
+    margin-bottom: 52px;
+  }
+
+  .cta-specs {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 52px;
+  }
+  .cta-spec {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(201,169,110,0.1);
+    font-family: var(--font-clean);
+    font-size: 11px;
+  }
+  .spec-key {
+    font-weight: 200;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+  }
+  .spec-val {
+    font-weight: 300;
+    color: var(--ivory);
+    text-align: right;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--font-clean);
+    font-size: 10px;
+    font-weight: 200;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    padding: 20px 44px;
+    border: none;
+    cursor: none;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    width: fit-content;
+  }
+  .cta-btn:hover {
+    background: var(--gold-light);
+    gap: 28px;
+    padding-right: 52px;
+  }
+  .cta-btn svg { transition: transform 0.3s ease; }
+  .cta-btn:hover svg { transform: translateX(4px); }
+
+  .cta-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(60px, 10vh, 120px) clamp(44px, 7vw, 110px);
+    background: var(--ivory);
+  }
+
+  .cta-right-label {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+
+  .cta-right-heading {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  .cta-right-heading em { font-style: italic; color: var(--accent); }
+
+  .cta-right-body {
+    font-family: var(--font-editorial);
+    font-size: clamp(16px, 1.6vw, 19px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: #6a6050;
+    margin-bottom: 52px;
+  }
+
+  .color-options {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .color-label {
+    font-family: var(--font-clean);
+    font-size: 9px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--warm-grey);
+    margin-right: 8px;
+  }
+  .color-swatch {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: none;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.active::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+  }
+  .sw-1 { background: #c9a96e; }
+  .sw-2 { background: #1a1612; border: 1px solid rgba(0,0,0,0.15); }
+  .sw-3 { background: #2a3545; }
+  .sw-4 { background: #3d2a1e; }
+
+  .warranty-strip {
+    display: flex;
+    gap: 32px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(10,8,5,0.1);
+  }
+  .warranty-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .warranty-val {
+    font-family: var(--font-editorial);
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--ink);
+  }
+  .warranty-key {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #8a8076;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    padding: 80px clamp(32px, 6vw, 100px) 44px;
+    border-top: 1px solid rgba(201,169,110,0.1);
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 64px;
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: var(--font-editorial);
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .footer-tagline {
+    font-family: var(--font-editorial);
+    font-size: 15px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--warm-grey);
+    line-height: 1.7;
+    max-width: 300px;
+  }
+  .footer-col-title {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .footer-links a {
+    font-family: var(--font-clean);
+    font-size: 12px;
+    font-weight: 200;
+    color: var(--warm-grey);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    transition: color 0.3s ease, padding-left 0.3s ease;
+    display: block;
+  }
+  .footer-links a:hover { color: var(--ivory); padding-left: 8px; }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 1px solid rgba(201,169,110,0.08);
+  }
+  .footer-copy {
+    font-family: var(--font-clean);
+    font-size: 10px;
+    font-weight: 200;
+    letter-spacing: 0.2em;
+    color: rgba(138,128,118,0.5);
+  }
+  .footer-awards {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .award-badge {
+    font-family: var(--font-clean);
+    font-size: 8px;
+    font-weight: 200;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 6px 14px;
+    border: 1px solid rgba(201,169,110,0.25);
+    opacity: 0.7;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.35s; }
+  .reveal-delay-4 { transition-delay: 0.5s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .sound-section, .materials-section, .cta-section { grid-template-columns: 1fr; }
+    .sound-visual { height: 50vw; min-height: 280px; }
+    .materials-right { height: 300px; }
+    .features-header { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .cta-left, .cta-right { min-height: 50vh; }
+  }
+  @media (max-width: 600px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .hero-title { mix-blend-mode: normal; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">Aura</div>
+  <ul class="nav-links">
+    <li><a href="#sound">Sound</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#materials">Craft</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Reserve Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-glow"></div>
+
+  <!-- HEADPHONE SVG -->
+  <div class="hero-product">
+    <svg class="headphone-svg" viewBox="0 0 480 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Head band arc -->
+      <path d="M 100 240 A 140 140 0 0 1 380 240" stroke="url(#bandGrad)" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <!-- Band detail line -->
+      <path d="M 112 240 A 128 128 0 0 1 368 240" stroke="rgba(201,169,110,0.25)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Band center highlight -->
+      <path d="M 180 130 A 128 128 0 0 1 300 130" stroke="rgba(245,240,232,0.15)" stroke-width="1" fill="none"/>
+
+      <!-- Left cup stem -->
+      <line x1="100" y1="240" x2="88" y2="295" stroke="url(#stemGrad)" stroke-width="10" stroke-linecap="round"/>
+      <!-- Right cup stem -->
+      <line x1="380" y1="240" x2="392" y2="295" stroke="url(#stemGrad)" stroke-width="10" stroke-linecap="round"/>
+
+      <!-- Left ear cup outer -->
+      <ellipse cx="80" cy="330" rx="52" ry="62" fill="url(#cupGrad)" stroke="url(#cupStroke)" stroke-width="1.5"/>
+      <!-- Left cup inner ring -->
+      <ellipse cx="80" cy="330" rx="38" ry="48" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="1"/>
+      <!-- Left cup center detail -->
+      <ellipse cx="80" cy="330" rx="20" ry="26" fill="url(#centerGrad)"/>
+      <ellipse cx="80" cy="330" rx="12" ry="16" fill="rgba(201,169,110,0.1)" stroke="rgba(201,169,110,0.4)" stroke-width="0.5"/>
+      <!-- Left logo dot -->
+      <circle cx="80" cy="330" r="4" fill="#c9a96e"/>
+
+      <!-- Right ear cup outer -->
+      <ellipse cx="400" cy="330" rx="52" ry="62" fill="url(#cupGrad)" stroke="url(#cupStroke)" stroke-width="1.5"/>
+      <!-- Right cup inner ring -->
+      <ellipse cx="400" cy="330" rx="38" ry="48" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="1"/>
+      <!-- Right cup center -->
+      <ellipse cx="400" cy="330" rx="20" ry="26" fill="url(#centerGrad)"/>
+      <ellipse cx="400" cy="330" rx="12" ry="16" fill="rgba(201,169,110,0.1)" stroke="rgba(201,169,110,0.4)" stroke-width="0.5"/>
+      <circle cx="400" cy="330" r="4" fill="#c9a96e"/>
+
+      <!-- Right cup control wheel -->
+      <circle cx="430" cy="315" r="11" fill="none" stroke="rgba(201,169,110,0.5)" stroke-width="1"/>
+      <circle cx="430" cy="315" r="3" fill="rgba(201,169,110,0.6)"/>
+
+      <!-- Ear cushion left -->
+      <ellipse cx="80" cy="330" rx="48" ry="58" fill="none" stroke="rgba(138,100,60,0.4)" stroke-width="3" stroke-dasharray="4 8"/>
+      <!-- Ear cushion right -->
+      <ellipse cx="400" cy="330" rx="48" ry="58" fill="none" stroke="rgba(138,100,60,0.4)" stroke-width="3" stroke-dasharray="4 8"/>
+
+      <!-- Band mesh texture hint -->
+      <path d="M 160 110 A 80 80 0 0 1 320 110" stroke="rgba(201,169,110,0.08)" stroke-width="4" fill="none" stroke-dasharray="2 6"/>
+
+      <!-- Definitions -->
+      <defs>
+        <linearGradient id="bandGrad" x1="100" y1="200" x2="380" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3d2e18"/>
+          <stop offset="30%" stop-color="#c9a96e"/>
+          <stop offset="50%" stop-color="#f0e0b0"/>
+          <stop offset="70%" stop-color="#c9a96e"/>
+          <stop offset="100%" stop-color="#3d2e18"/>
+        </linearGradient>
+        <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stop-color="#b8915a"/>
+          <stop offset="100%" stop-color="#5a3e1e"/>
+        </linearGradient>
+        <radialGradient id="cupGrad" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#2a1e0e"/>
+          <stop offset="60%" stop-color="#1a1208"/>
+          <stop offset="100%" stop-color="#0a0805"/>
+        </radialGradient>
+        <linearGradient id="cupStroke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c9a96e" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="rgba(201,169,110,0.2)"/>
+          <stop offset="100%" stop-color="#c9a96e" stop-opacity="0.4"/>
+        </linearGradient>
+        <radialGradient id="centerGrad" cx="40%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#1e1408"/>
+          <stop offset="100%" stop-color="#0a0805"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Introducing · 2025 Edition</div>
+    <div class="hero-title"><em>Aura</em></div>
+    <div class="hero-sub">Where silence becomes a canvas.</div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span>Discover</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="manifesto-strip">
+  <div class="manifesto-track">
+    <span>Handcrafted in Switzerland</span><span class="dot">·</span>
+    <span>40mm Beryllium Drivers</span><span class="dot">·</span>
+    <span>48h Battery Life</span><span class="dot">·</span>
+    <span>Japanese Lambskin Cushions</span><span class="dot">·</span>
+    <span>Titanium Arc Band</span><span class="dot">·</span>
+    <span>Adaptive Silence™ Technology</span><span class="dot">·</span>
+    <span>Handcrafted in Switzerland</span><span class="dot">·</span>
+    <span>40mm Beryllium Drivers</span><span class="dot">·</span>
+    <span>48h Battery Life</span><span class="dot">·</span>
+    <span>Japanese Lambskin Cushions</span><span class="dot">·</span>
+    <span>Titanium Arc Band</span><span class="dot">·</span>
+    <span>Adaptive Silence™ Technology</span><span class="dot">·</span>
+  </div>
+</div>
+
+<!-- SOUND SECTION -->
+<section class="sound-section" id="sound">
+  <div class="sound-visual">
+    <div class="sound-rings">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="sound-center-dot"></div>
+    </div>
+  </div>
+  <div class="sound-text">
+    <div class="section-label reveal">Chapter I · The Sound</div>
+    <div class="sound-number reveal reveal-delay-1">01</div>
+    <h2 class="sound-heading reveal reveal-delay-2">Sound that<br>reaches <em>beyond</em><br>hearing.</h2>
+    <p class="sound-body reveal reveal-delay-3">
+      Aura's 40mm beryllium dome drivers reproduce frequencies the human ear scarcely reaches — not because we must, but because music deserves to exist whole. Every harmonic. Every breath between notes.
+    </p>
+    <div class="stat-row reveal reveal-delay-4">
+      <div class="stat-item">
+        <div class="stat-value">40mm</div>
+        <div class="stat-label">Beryllium Drivers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">5–42k</div>
+        <div class="stat-label">Hz Frequency</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">−42dB</div>
+        <div class="stat-label">ANC Reduction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-header">
+    <div>
+      <div class="section-label reveal" style="color: var(--accent);">Chapter II · The Craft</div>
+      <h2 class="features-title reveal reveal-delay-1">Every detail<br><em>deliberate.</em></h2>
+    </div>
+    <p class="features-desc reveal reveal-delay-2">
+      Aura is not engineered for specification sheets. It is designed for the person who closes their eyes and disappears into sound.
+    </p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-num">01</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="22" r="16" stroke="#c9a96e" stroke-width="1"/>
+        <circle cx="22" cy="22" r="8" stroke="#c9a96e" stroke-width="0.5" stroke-dasharray="2 3"/>
+        <circle cx="22" cy="22" r="3" fill="#c9a96e"/>
+        <path d="M22 6 L22 10 M22 34 L22 38 M6 22 L10 22 M34 22 L38 22" stroke="#c9a96e" stroke-width="0.5"/>
+      </svg>
+      <h3 class="feature-title">Adaptive<br>Silence™</h3>
+      <p class="feature-desc">Four microphones read the acoustic environment 2,000 times per second, sculpting silence to your exact surroundings in real time.</p>
+    </div>
+    <div class="feature-card light reveal reveal-delay-1">
+      <div class="feature-num" style="color: rgba(184,115,51,0.15);">02</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M8 22 Q8 8 22 8 Q36 8 36 22 Q36 36 22 36" stroke="#b87333" stroke-width="1" fill="none"/>
+        <path d="M14 22 Q14 14 22 14 Q30 14 30 22" stroke="#b87333" stroke-width="0.5" fill="none" stroke-dasharray="2 2"/>
+        <circle cx="22" cy="22" r="3" fill="#b87333"/>
+      </svg>
+      <h3 class="feature-title" style="color: var(--ink);">48-Hour<br>Battery</h3>
+      <p class="feature-desc">Two full days of listening on a single charge. Four minutes restores six hours. The world waits for you, not the other way around.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-num">03</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <rect x="12" y="8" width="20" height="28" rx="10" stroke="#c9a96e" stroke-width="1" fill="none"/>
+        <path d="M18 22 L26 22 M22 18 L22 26" stroke="#c9a96e" stroke-width="0.5"/>
+        <path d="M8 24 Q6 22 8 20" stroke="#c9a96e" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <path d="M36 24 Q38 22 36 20" stroke="#c9a96e" stroke-width="1" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h3 class="feature-title">Beryllium<br>Dome</h3>
+      <p class="feature-desc">Seven times stiffer than titanium, three times lighter than aluminium. The driver that doesn't bend reality — it reveals it.</p>
+    </div>
+    <div class="feature-card light reveal reveal-delay-3">
+      <div class="feature-num" style="color: rgba(184,115,51,0.15);">04</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M10 34 C10 34 14 20 22 14 C30 8 36 14 36 22 C36 30 28 36 22 36" stroke="#b87333" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <circle cx="22" cy="22" r="4" fill="none" stroke="#b87333" stroke-width="0.5"/>
+        <path d="M22 18 L22 8 M26 20 L34 14" stroke="#b87333" stroke-width="0.5" stroke-linecap="round"/>
+      </svg>
+      <h3 class="feature-title" style="color: var(--ink);">Spatial<br>Audio</h3>
+      <p class="feature-desc">Head-tracked immersive sound that anchors music in three-dimensional space. Orchestras behind. Voices beside you. Silence ahead.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-num">05</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M22 10 L26 18 L36 19 L29 26 L31 36 L22 31 L13 36 L15 26 L8 19 L18 18 Z" stroke="#c9a96e" stroke-width="1" fill="none"/>
+        <circle cx="22" cy="22" r="3" fill="#c9a96e"/>
+      </svg>
+      <h3 class="feature-title">Artisan<br>Fit</h3>
+      <p class="feature-desc">The titanium arc self-adjusts to 0.5mm tolerance. Japanese lambskin cushions conform through body heat. Forgotten within minutes.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-num">06</div>
+      <svg class="feature-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M14 22 C14 17.6 17.6 14 22 14 C26.4 14 30 17.6 30 22 C30 26.4 26.4 30 22 30" stroke="#c9a96e" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <path d="M6 22 C6 12.6 12.6 6 22 6 C31.4 6 38 12.6 38 22" stroke="#c9a96e" stroke-width="0.5" fill="none" stroke-dasharray="2 3"/>
+        <circle cx="22" cy="22" r="2" fill="#c9a96e"/>
+        <path d="M22 30 L22 36 L18 38 M22 36 L26 38" stroke="#c9a96e" stroke-width="0.5" stroke-linecap="round"/>
+      </svg>
+      <h3 class="feature-title">Multipoint<br>Connection</h3>
+      <p class="feature-desc">Three devices. One seamless presence. Transitions in under 800ms — imperceptible, effortless, inevitable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIALS -->
+<section class="materials-section" id="materials">
+  <div class="materials-left">
+    <div class="materials-eyebrow reveal">Chapter III · The Materials</div>
+    <h2 class="materials-title reveal reveal-delay-1">Sourced at the<br><em>edge</em> of the<br>possible.</h2>
+    <ul class="materials-list">
+      <li class="material-item reveal reveal-delay-1">
+        <span class="material-name">Grade 5 Titanium</span>
+        <span class="material-origin">Aerospace · Japan</span>
+      </li>
+      <li class="material-item reveal reveal-delay-2">
+        <span class="material-name">Beryllium Alloy</span>
+        <span class="material-origin">Acoustic Grade · USA</span>
+      </li>
+      <li class="material-item reveal reveal-delay-3">
+        <span class="material-name">Nappa Lambskin</span>
+        <span class="material-origin">Artisan Tanned · Kyoto</span>
+      </li>
+      <li class="material-item reveal reveal-delay-4">
+        <span class="material-name">Stainless Steel 316L</span>
+        <span class="material-origin">Medical Grade · Germany</span>
+      </li>
+      <li class="material-item reveal reveal-delay-4">
+        <span class="material-name">Sapphire Crystal</span>
+        <span class="material-origin">Synthetic Grown · Switzerland</span>
+      </li>
+    </ul>
+  </div>
+  <div class="materials-right">
+    <div class="material-panels">
+      <div class="mat-panel mat-panel-1">
+        <div class="mat-texture-1"></div>
+        <div class="mat-label">Titanium</div>
+        <div class="mat-badge">Aerospace Grade</div>
+      </div>
+      <div class="mat-panel mat-panel-2">
+        <div class="mat-texture-2"></div>
+        <div class="mat-label">Lambskin</div>
+        <div class="mat-badge">Kyoto Tannery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="gallery-header">
+    <div>
+      <div class="section-label reveal">Chapter IV · The Object</div>
+      <h2 class="gallery-title reveal reveal-delay-1"><em>Aura</em> in every light.</h2>
+    </div>
+    <div class="gallery-count reveal">06 Perspectives</div>
+  </div>
+  <div class="gallery-track-wrap">
+    <div class="gallery-track">
+      <!-- CARD 1 -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-1"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g1)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g1cup)" stroke="rgba(201,169,110,0.6)" stroke-width="1"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#c9a96e"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g1cup)" stroke="rgba(201,169,110,0.6)" stroke-width="1"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#c9a96e"/>
+            <defs>
+              <linearGradient id="g1" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3d2e18"/><stop offset="0.5" stop-color="#e8d5a3"/><stop offset="1" stop-color="#3d2e18"/>
+              </linearGradient>
+              <radialGradient id="g1cup" cx="30%" cy="30%" r="70%">
+                <stop stop-color="#2a1e0e"/><stop offset="1" stop-color="#0a0805"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Moonrise Gold</h4><p>Gold Edition · 001</p></div>
+      </div>
+      <!-- CARD 2 -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-2"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g2)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g2cup)" stroke="rgba(200,200,200,0.3)" stroke-width="1"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#aaa"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g2cup)" stroke="rgba(200,200,200,0.3)" stroke-width="1"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#aaa"/>
+            <defs>
+              <linearGradient id="g2" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#222"/><stop offset="0.5" stop-color="#888"/><stop offset="1" stop-color="#222"/>
+              </linearGradient>
+              <radialGradient id="g2cup" cx="30%" cy="30%" r="70%">
+                <stop stop-color="#2a2a2a"/><stop offset="1" stop-color="#0d0d0d"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Obsidian Noir</h4><p>Signature Edition · 002</p></div>
+      </div>
+      <!-- CARD 3 -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-3"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g3)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g3cup)" stroke="rgba(201,169,110,0.5)" stroke-width="1" stroke-dasharray="3 4"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#c9a96e" opacity="0.8"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g3cup)" stroke="rgba(201,169,110,0.5)" stroke-width="1" stroke-dasharray="3 4"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(201,169,110,0.3)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#c9a96e" opacity="0.8"/>
+            <defs>
+              <linearGradient id="g3" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3d2e18"/><stop offset="0.5" stop-color="#c9a96e"/><stop offset="1" stop-color="#3d2e18"/>
+              </linearGradient>
+              <radialGradient id="g3cup" cx="25%" cy="25%" r="75%">
+                <stop stop-color="#1c1208"/><stop offset="1" stop-color="#080502"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Antique Brass</h4><p>Heritage Edition · 003</p></div>
+      </div>
+      <!-- CARD 4 -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-4"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g4)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#2a4060" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#2a4060" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g4cup)" stroke="rgba(100,160,220,0.4)" stroke-width="1"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(100,180,255,0.2)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#6ab0e0"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g4cup)" stroke="rgba(100,160,220,0.4)" stroke-width="1"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(100,180,255,0.2)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#6ab0e0"/>
+            <defs>
+              <linearGradient id="g4" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0e1c2e"/><stop offset="0.5" stop-color="#4a80b8"/><stop offset="1" stop-color="#0e1c2e"/>
+              </linearGradient>
+              <radialGradient id="g4cup" cx="30%" cy="30%" r="70%">
+                <stop stop-color="#121e2e"/><stop offset="1" stop-color="#060a0e"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Midnight Aegean</h4><p>Limited Edition · 004</p></div>
+      </div>
+      <!-- CARD 5 — duplicate for seamless scroll -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-5"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g5)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#6a4028" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#6a4028" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g5cup)" stroke="rgba(180,120,80,0.5)" stroke-width="1"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(180,120,80,0.3)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#b47850"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g5cup)" stroke="rgba(180,120,80,0.5)" stroke-width="1"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(180,120,80,0.3)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#b47850"/>
+            <defs>
+              <linearGradient id="g5" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3d1e0a"/><stop offset="0.5" stop-color="#b47850"/><stop offset="1" stop-color="#3d1e0a"/>
+              </linearGradient>
+              <radialGradient id="g5cup" cx="30%" cy="30%" r="70%">
+                <stop stop-color="#241408"/><stop offset="1" stop-color="#0a0602"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Umber & Rust</h4><p>Artisan Series · 005</p></div>
+      </div>
+      <!-- CARD 6 -->
+      <div class="gallery-card">
+        <div class="gallery-card-bg gc-6"></div>
+        <div class="gallery-card-svg">
+          <svg viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" width="160">
+            <path d="M 50 130 A 60 60 0 0 1 170 130" stroke="url(#g6)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <line x1="50" y1="130" x2="42" y2="160" stroke="#5a5040" stroke-width="5" stroke-linecap="round"/>
+            <line x1="170" y1="130" x2="178" y2="160" stroke="#5a5040" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="36" cy="180" rx="28" ry="34" fill="url(#g6cup)" stroke="rgba(220,210,190,0.3)" stroke-width="1"/>
+            <ellipse cx="36" cy="180" rx="16" ry="22" fill="none" stroke="rgba(220,210,190,0.15)" stroke-width="0.5"/>
+            <circle cx="36" cy="180" r="4" fill="#d4c8a8"/>
+            <ellipse cx="184" cy="180" rx="28" ry="34" fill="url(#g6cup)" stroke="rgba(220,210,190,0.3)" stroke-width="1"/>
+            <ellipse cx="184" cy="180" rx="16" ry="22" fill="none" stroke="rgba(220,210,190,0.15)" stroke-width="0.5"/>
+            <circle cx="184" cy="180" r="4" fill="#d4c8a8"/>
+            <defs>
+              <linearGradient id="g6" x1="50" y1="130" x2="170" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2a2818"/><stop offset="0.5" stop-color="#d4c8a8"/><stop offset="1" stop-color="#2a2818"/>
+              </linearGradient>
+              <radialGradient id="g6cup" cx="30%" cy="30%" r="70%">
+                <stop stop-color="#1a1810"/><stop offset="1" stop-color="#0a0805"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="gallery-card-label"><h4>Parchment White</h4><p>Ivory Edition · 006</p></div>
+      </div>
+      <!-- Duplicate set for seamless loop -->
+      <div class="gallery-card"><div class="gallery-card-bg gc-1"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#c9a96e" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="50" y1="130" x2="42" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#1a1208" stroke="rgba(201,169,110,0.5)" stroke-width="1"/><circle cx="36" cy="180" r="4" fill="#c9a96e"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#1a1208" stroke="rgba(201,169,110,0.5)" stroke-width="1"/><circle cx="184" cy="180" r="4" fill="#c9a96e"/></svg></div><div class="gallery-card-label"><h4>Moonrise Gold</h4><p>Gold Edition · 001</p></div></div>
+      <div class="gallery-card"><div class="gallery-card-bg gc-2"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#888" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="50" y1="130" x2="42" y2="160" stroke="#555" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#555" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#1a1a1a" stroke="rgba(200,200,200,0.3)" stroke-width="1"/><circle cx="36" cy="180" r="4" fill="#aaa"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#1a1a1a" stroke="rgba(200,200,200,0.3)" stroke-width="1"/><circle cx="184" cy="180" r="4" fill="#aaa"/></svg></div><div class="gallery-card-label"><h4>Obsidian Noir</h4><p>Signature Edition · 002</p></div></div>
+      <div class="gallery-card"><div class="gallery-card-bg gc-3"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#c9a96e" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="4 6"/><line x1="50" y1="130" x2="42" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#8a6a38" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#100c04" stroke="rgba(201,169,110,0.4)" stroke-width="1" stroke-dasharray="3 4"/><circle cx="36" cy="180" r="4" fill="#c9a96e" opacity="0.7"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#100c04" stroke="rgba(201,169,110,0.4)" stroke-width="1" stroke-dasharray="3 4"/><circle cx="184" cy="180" r="4" fill="#c9a96e" opacity="0.7"/></svg></div><div class="gallery-card-label"><h4>Antique Brass</h4><p>Heritage Edition · 003</p></div></div>
+      <div class="gallery-card"><div class="gallery-card-bg gc-4"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#4a80b8" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="50" y1="130" x2="42" y2="160" stroke="#2a4060" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#2a4060" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#0c1420" stroke="rgba(100,160,220,0.4)" stroke-width="1"/><circle cx="36" cy="180" r="4" fill="#6ab0e0"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#0c1420" stroke="rgba(100,160,220,0.4)" stroke-width="1"/><circle cx="184" cy="180" r="4" fill="#6ab0e0"/></svg></div><div class="gallery-card-label"><h4>Midnight Aegean</h4><p>Limited Edition · 004</p></div></div>
+      <div class="gallery-card"><div class="gallery-card-bg gc-5"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#b47850" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="50" y1="130" x2="42" y2="160" stroke="#6a4028" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#6a4028" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#160e06" stroke="rgba(180,120,80,0.5)" stroke-width="1"/><circle cx="36" cy="180" r="4" fill="#b47850"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#160e06" stroke="rgba(180,120,80,0.5)" stroke-width="1"/><circle cx="184" cy="180" r="4" fill="#b47850"/></svg></div><div class="gallery-card-label"><h4>Umber & Rust</h4><p>Artisan Series · 005</p></div></div>
+      <div class="gallery-card"><div class="gallery-card-bg gc-6"></div><div class="gallery-card-svg"><svg viewBox="0 0 220 260" fill="none" width="160"><path d="M 50 130 A 60 60 0 0 1 170 130" stroke="#d4c8a8" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="50" y1="130" x2="42" y2="160" stroke="#5a5040" stroke-width="5" stroke-linecap="round"/><line x1="170" y1="130" x2="178" y2="160" stroke="#5a5040" stroke-width="5" stroke-linecap="round"/><ellipse cx="36" cy="180" rx="28" ry="34" fill="#121008" stroke="rgba(220,210,190,0.3)" stroke-width="1"/><circle cx="36" cy="180" r="4" fill="#d4c8a8"/><ellipse cx="184" cy="180" rx="28" ry="34" fill="#121008" stroke="rgba(220,210,190,0.3)" stroke-width="1"/><circle cx="184" cy="180" r="4" fill="#d4c8a8"/></svg></div><div class="gallery-card-label"><h4>Parchment White</h4><p>Ivory Edition · 006</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-left">
+    <div class="cta-left-bg"></div>
+    <div class="cta-price-label reveal">Starting Price</div>
+    <div class="cta-price reveal reveal-delay-1"><sup>$</sup>1,490</div>
+    <p class="cta-price-note reveal reveal-delay-2">Free worldwide shipping · Complimentary engraving</p>
+    <ul class="cta-specs reveal reveal-delay-3">
+      <li class="cta-spec"><span class="spec-key">Drivers</span><span class="spec-val">40mm Beryllium Dome</span></li>
+      <li class="cta-spec"><span class="spec-key">Frequency Response</span><span class="spec-val">5Hz – 42kHz</span></li>
+      <li class="cta-spec"><span class="spec-key">ANC Depth</span><span class="spec-val">−42 dB Adaptive</span></li>
+      <li class="cta-spec"><span class="spec-key">Battery Life</span><span class="spec-val">48 Hours ANC On</span></li>
+      <li class="cta-spec"><span class="spec-key">Quick Charge</span><span class="spec-val">4 min → 6 hours</span></li>
+      <li class="cta-spec"><span class="spec-key">Weight</span><span class="spec-val">238g</span></li>
+      <li class="cta-spec"><span class="spec-key">Connectivity</span><span class="spec-val">Bluetooth 5.4 · Multipoint ×3</span></li>
+      <li class="cta-spec"><span class="spec-key">Origin</span><span class="spec-val">Handcrafted — Geneva, CH</span></li>
+    </ul>
+    <button class="cta-btn reveal reveal-delay-4">
+      Reserve Your Pair
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8 L13 8 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="cta-right">
+    <div class="cta-right-label reveal">Choose Your Edition</div>
+    <h2 class="cta-right-heading reveal reveal-delay-1">Sound is personal.<br>Yours should be <em>unmistakable.</em></h2>
+    <p class="cta-right-body reveal reveal-delay-2">
+      Each pair of Aura is assembled by a single craftsperson over three days. Your initials, your finish, your story — engraved in the titanium arc band before it leaves our atelier.
+    </p>
+    <div class="color-options reveal reveal-delay-3">
+      <span class="color-label">Finish</span>
+      <div class="color-swatch sw-1 active" title="Moonrise Gold"></div>
+      <div class="color-swatch sw-2" title="Obsidian Noir"></div>
+      <div class="color-swatch sw-3" title="Midnight Aegean"></div>
+      <div class="color-swatch sw-4" title="Umber & Rust"></div>
+    </div>
+    <div class="warranty-strip reveal reveal-delay-4">
+      <div class="warranty-item"><div class="warranty-val">5 yr</div><div class="warranty-key">Warranty</div></div>
+      <div class="warranty-item"><div class="warranty-val">∞</div><div class="warranty-key">Driver Lifetime</div></div>
+      <div class="warranty-item"><div class="warranty-val">72h</div><div class="warranty-key">Support Response</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Aura</div>
+      <p class="footer-tagline">
+        Sound shaped by silence.<br>Crafted for those who<br>hear the space between notes.
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Product</div>
+      <ul class="footer-links">
+        <li><a href="#">Aura Standard</a></li>
+        <li><a href="#">Aura Gold Edition</a></li>
+        <li><a href="#">Bespoke Atelier</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">Gift Packaging</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Atelier</a></li>
+        <li><a href="#">The Craft</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="#">Concierge</a></li>
+        <li><a href="#">Warranty</a></li>
+        <li><a href="#">Repairs</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Stockists</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Aura Audio, SA · Geneva · All rights reserved</div>
+    <div class="footer-awards">
+      <div class="award-badge">Awwwards SOTD</div>
+      <div class="award-badge">Red Dot 2025</div>
+      <div class="award-badge">IF Design Gold</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function lerpCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(lerpCursor);
+}
+lerpCursor();
+
+document.querySelectorAll('a, button, .feature-card, .gallery-card, .material-item, .color-swatch').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+// NAV SCROLL
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// SCROLL REVEAL
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+revealEls.forEach(el => io.observe(el));
+
+// PARALLAX HERO
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const heroProduct = document.querySelector('.hero-product');
+  const heroBg = document.querySelector('.hero-glow');
+  if (heroProduct) heroProduct.style.transform = `translateY(${y * 0.3}px)`;
+  if (heroBg) heroBg.style.transform = `translateY(${y * 0.15}px) scale(${1 + y * 0.0003})`;
+});
+
+// COLOR SWATCHES
+document.querySelectorAll('.color-swatch').forEach(sw => {
+  sw.addEventListener('click', function() {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// MOUSE PARALLAX ON HERO
+document.querySelector('.hero').addEventListener('mousemove', e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const cx = (e.clientX - rect.left) / rect.width - 0.5;
+  const cy = (e.clientY - rect.top) / rect.height - 0.5;
+  const svg = document.querySelector('.headphone-svg');
+  if (svg && window.scrollY < window.innerHeight) {
+    svg.style.transform = `translate(${cx * 18}px, ${cy * 12}px) rotate(${cx * 2}deg)`;
+  }
+});
+</script>
+</body>
+</html>
